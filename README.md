@@ -1,7 +1,7 @@
 # DPI Engine – Java Port
 
-Java conversion of the C++ `Packet_analyzer` project.  
-All features are preserved; the implementation uses only the Java standard library (no Pcap4J or other external dependencies).
+A high-performance Deep Packet Inspection engine built in Java.
+Uses only the Java standard library — no external dependencies.
 
 ---
 
@@ -49,25 +49,32 @@ dpi-java/
 
 ---
 
-## C++ → Java Mapping
 
-| C++ file | Java equivalent |
+
+## JAVA mapping
+
+| Java File | Purpose |
 |---|---|
-| `include/types.h` / `src/types.cpp` | `model/AppType.java`, `model/FiveTuple.java`, `model/Connection.java` |
-| `include/pcap_reader.h` / `src/pcap_reader.cpp` | `pcap/PcapReader.java`, `pcap/RawPacket.java` |
-| `include/packet_parser.h` / `src/packet_parser.cpp` | `parser/PacketParser.java`, `parser/ParsedPacket.java` |
-| `include/sni_extractor.h` / `src/sni_extractor.cpp` | `sni/SniExtractor.java`, `sni/HttpHostExtractor.java`, `sni/DnsExtractor.java` |
-| `include/rule_manager.h` / `src/rule_manager.cpp` | `rules/RuleManager.java` |
-| `include/connection_tracker.h` / `src/connection_tracker.cpp` | `tracker/ConnectionTracker.java` |
-| `include/fast_path.h` / `src/fast_path.cpp` | `engine/FastPath.java` |
-| `include/load_balancer.h` / `src/load_balancer.cpp` | `engine/LoadBalancer.java` |
-| `include/thread_safe_queue.h` | `java.util.concurrent.LinkedBlockingQueue` (built-in) |
-| `src/dpi_engine.cpp` / `src/dpi_mt.cpp` | `engine/DpiEngine.java` |
-| `src/main_working.cpp` | `engine/SimpleDpiEngine.java` |
-| `src/main_dpi.cpp` | `Main.java` |
-| `src/main_simple.cpp` | `MainSimple.java` |
-| `include/platform.h` | Not needed – Java handles endianness via `ByteBuffer.order()` |
-
+| `model/AppType.java` | Application enum + SNI→App mapping |
+| `model/FiveTuple.java` | Connection identifier (src/dst IP:port + protocol) |
+| `model/Connection.java` | Per-flow state tracking |
+| `model/PacketJob.java` | Self-contained packet passed between threads |
+| `pcap/PcapReader.java` | Reads `.pcap` files |
+| `pcap/PcapWriter.java` | Writes filtered `.pcap` output |
+| `pcap/RawPacket.java` | Raw bytes + header timestamps |
+| `parser/PacketParser.java` | Ethernet → IPv4 → TCP/UDP parsing |
+| `parser/ParsedPacket.java` | Parsed packet fields |
+| `sni/SniExtractor.java` | TLS Client Hello → SNI hostname |
+| `sni/HttpHostExtractor.java` | HTTP Host header extraction |
+| `sni/DnsExtractor.java` | DNS query domain extraction |
+| `rules/RuleManager.java` | Thread-safe IP/App/Domain/Port blocking rules |
+| `tracker/ConnectionTracker.java` | Per-FP flow table with LRU eviction |
+| `engine/FastPath.java` | FP thread: DPI + rule check + forward/drop |
+| `engine/LoadBalancer.java` | LB thread: consistent hash dispatch to FPs |
+| `engine/DpiEngine.java` | Multi-threaded orchestrator |
+| `engine/SimpleDpiEngine.java` | Single-threaded engine |
+| `Main.java` | Entry point – multi-threaded engine |
+| `MainSimple.java` | Entry point – single-threaded engine |
 ---
 
 ## Building
